@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NCI May 2026 Exam Paper Game — Essentials of Employment Law</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 50%, #f5f3ff 100%);
+      min-height: 100vh;
+    }
+
+    /* 3D Flashcard Flip Animation */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front,
+    .flip-card-back {
+      width: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Tactile Game Button Styles */
+    .game-btn {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.14);
+    }
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.16);
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* Pop-in animation for feedback */
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Main Container -->
+  <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+    <!-- Top Header & Scoreboard -->
+    <header class="bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-indigo-100 p-4 sm:p-6 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold tracking-wide uppercase mb-1.5">
+            <span>📄</span> NCI May 2026 Exam Paper • Answer 3 of 5
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+            May 2026 Exam Paper Trainer
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Practice all 5 questions (Q1–Q5, Johnny &amp; Mary) using <strong class="text-indigo-700">Background (Reality) • Issue (Reason) • Ruling (Result)</strong>
+          </p>
+        </div>
+
+        <!-- Live Score & Streak Badges -->
+        <div class="flex items-center gap-3 self-start sm:self-center">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 text-center min-w-[84px]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Streak</div>
+            <div id="streak-display" class="text-lg sm:text-xl font-extrabold text-amber-600">0 🔥</div>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-2 text-center min-w-[84px]">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">Points</div>
+            <div id="score-display" class="text-lg sm:text-xl font-extrabold text-indigo-700">0 ⭐</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Navigation (Placed outside main play area) -->
+      <nav aria-label="Game Modes" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-5 pt-4 border-t border-slate-100">
+        <button id="tab-quiz" onclick="switchMode('quiz')" class="game-btn rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 bg-indigo-600 text-white border border-indigo-700">
+          <span>🎯</span> 1. Exam Paper Quiz
+        </button>
+        <button id="tab-builder" onclick="switchMode('builder')" class="game-btn rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          <span>🧱</span> 2. BIR / RRR Answer Builder
+        </button>
+        <button id="tab-cards" onclick="switchMode('cards')" class="game-btn rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          <span>🗂️</span> 3. Question Flashcards
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: EXAM PAPER QUIZ (ALL 5 QUESTIONS FROM MAY 2026 PAPER)         -->
+    <!-- ===================================================================== -->
+    <main id="mode-quiz" class="space-y-4">
+      <div class="bg-white rounded-2xl shadow-lg border border-indigo-100 p-5 sm:p-7">
+        <!-- Topic Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div class="flex flex-wrap gap-1.5">
+            <button id="filter-all" onclick="setQuizFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+              All Questions (14)
+            </button>
+            <button id="filter-q3" onclick="setQuizFilter('q3')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Q3: Johnny &amp; Mary
+            </button>
+            <button id="filter-q12" onclick="setQuizFilter('q12')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Q1 &amp; Q2: Status &amp; Leave
+            </button>
+            <button id="filter-q45" onclick="setQuizFilter('q45')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Q4 &amp; Q5: Equal Pay &amp; Safety
+            </button>
+          </div>
+          <span id="quiz-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">
+            Question 1 / 14
+          </span>
+        </div>
+
+        <!-- Prompt Card -->
+        <div id="quiz-question-area">
+          <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-5 sm:p-6 mb-5 shadow-inner">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="quiz-q-tag" class="px-2.5 py-0.5 rounded-md bg-indigo-500/30 border border-indigo-400/40 text-xs font-bold uppercase tracking-wider text-indigo-200">
+                Question 3(a) • 50 Marks
+              </span>
+              <span id="quiz-bir-tag" class="text-xs font-semibold text-amber-300">
+                Focus: Issue (Reason) &amp; Cases
+              </span>
+            </div>
+            <h2 id="quiz-prompt-title" class="text-lg sm:text-xl font-extrabold leading-snug">
+              Question prompt goes here
+            </h2>
+            <p id="quiz-prompt-hint" class="text-xs sm:text-sm text-indigo-100/90 mt-2 leading-relaxed">
+              Exam context hint
+            </p>
+          </div>
+
+          <!-- 4 Options Grid -->
+          <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Instant Plain-English Feedback Box -->
+          <div id="quiz-feedback" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border animate-pop"></div>
+
+          <!-- Next Button -->
+          <div id="quiz-next-wrap" class="hidden mt-5 flex justify-end">
+            <button onclick="nextQuizQuestion()" class="game-btn rounded-xl px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base">
+              Next Question →
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Screen for Mode 1 -->
+        <div id="quiz-summary" class="hidden text-center py-6 animate-pop">
+          <div class="text-5xl mb-3">🏆</div>
+          <h2 class="text-2xl font-extrabold text-slate-900">May 2026 Exam Round Complete!</h2>
+          <p id="quiz-summary-text" class="text-slate-600 mt-2 max-w-md mx-auto"></p>
+          <div class="flex flex-wrap justify-center gap-3 mt-6">
+            <button onclick="resetQuizRound()" class="game-btn rounded-xl px-6 py-3 bg-indigo-600 text-white font-bold text-sm">
+              Practice This Round Again
+            </button>
+            <button onclick="switchMode('builder')" class="game-btn rounded-xl px-6 py-3 bg-emerald-600 text-white font-bold text-sm">
+              Build Full BIR / RRR Answers →
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: BIR / RRR ANSWER BUILDER (MAY 2026 EXAM QUESTIONS)            -->
+    <!-- ===================================================================== -->
+    <section id="mode-builder" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-lg border border-indigo-100 p-5 sm:p-7">
+        <!-- Question Selector Tabs -->
+        <div class="mb-4">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+            Choose a May 2026 Exam Question to Build:
+          </div>
+          <div id="builder-tabs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Exam Question Prompt Box -->
+        <div class="bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 mb-5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="builder-q-label" class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+              📋 Question 3(a) — Johnny (50 Marks)
+            </span>
+            <span id="builder-step-badge" class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 text-xs font-bold">
+              Step 1 of 3
+            </span>
+          </div>
+          <p id="builder-story-text" class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Assembled Model Answer Preview (Builds up step-by-step) -->
+        <div class="space-y-2.5 mb-5">
+          <div id="slot-bg" class="rounded-xl p-3.5 border-2 border-dashed border-sky-300 bg-sky-50/50 transition-all">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-800">
+              1. Background (Reality) — What happened
+            </div>
+            <p id="slot-bg-text" class="text-xs sm:text-sm text-slate-400 italic mt-1">
+              Pick the best Background sentence below...
+            </p>
+          </div>
+
+          <div id="slot-issue" class="rounded-xl p-3.5 border-2 border-dashed border-indigo-300 bg-indigo-50/40 transition-all">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">
+              2. Issue (Reason) — Act + Year &amp; Legal Rule
+            </div>
+            <p id="slot-issue-text" class="text-xs sm:text-sm text-slate-400 italic mt-1">
+              Waiting for Step 2...
+            </p>
+          </div>
+
+          <div id="slot-ruling" class="rounded-xl p-3.5 border-2 border-dashed border-emerald-300 bg-emerald-50/40 transition-all">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+              3. Ruling (Result) — Cases, Advice &amp; Remedy
+            </div>
+            <p id="slot-ruling-text" class="text-xs sm:text-sm text-slate-400 italic mt-1">
+              Waiting for Step 3...
+            </p>
+          </div>
+        </div>
+
+        <!-- Interactive Choice Cards for Current Step -->
+        <div id="builder-choices-area">
+          <div id="builder-step-prompt" class="text-xs sm:text-sm font-extrabold text-slate-800 mb-3">
+            Step 1: Choose the strongest Background (Reality) paragraph for your exam:
+          </div>
+          <div id="builder-options" class="space-y-2.5"></div>
+          <div id="builder-feedback" class="hidden mt-4 rounded-xl p-3.5 border text-sm animate-pop"></div>
+        </div>
+
+        <!-- Completed Answer Celebration & Next Question -->
+        <div id="builder-complete-area" class="hidden mt-5 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 sm:p-5 text-center animate-pop">
+          <div class="text-3xl mb-1.5">✅🎉</div>
+          <h3 class="text-lg font-extrabold text-emerald-950">Full Exam Answer Assembled!</h3>
+          <p class="text-xs sm:text-sm text-emerald-800 mt-1">
+            Read your 3 green boxes above out loud—that is a complete, clear, exam-ready answer in simple English!
+          </p>
+          <div class="flex flex-wrap justify-center gap-2.5 mt-4">
+            <button onclick="resetCurrentBuilder()" class="game-btn rounded-xl px-4 py-2.5 bg-white border border-emerald-300 text-emerald-900 font-bold text-xs sm:text-sm">
+              Rebuild This Question
+            </button>
+            <button onclick="nextBuilderQuestion()" class="game-btn rounded-xl px-5 py-2.5 bg-emerald-600 text-white font-bold text-xs sm:text-sm">
+              Next Exam Question →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: QUESTION FLASHCARDS (MAY 2026 PAPER MODEL OUTLINES)           -->
+    <!-- ===================================================================== -->
+    <section id="mode-cards" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-lg border border-indigo-100 p-5 sm:p-7">
+        <!-- Deck Filter & Mastery Counter -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div class="flex flex-wrap gap-2">
+            <button id="deck-all-btn" onclick="setCardDeck('all')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+              All 7 Exam Parts
+            </button>
+            <button id="deck-retry-btn" onclick="setCardDeck('retry')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">
+              Review Again (<span id="retry-count">0</span>)
+            </button>
+          </div>
+
+          <div class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
+            ✅ Mastered: <span id="mastered-count">0</span> / <span id="total-cards-count">7</span>
+          </div>
+        </div>
+
+        <!-- Card Progress Bar -->
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-5">
+          <div id="cards-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-full transition-all duration-300" style="width: 14%"></div>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective-1000 cursor-pointer select-none" onclick="flipCurrentCard()">
+          <div id="flip-card-inner" class="flip-card-inner min-h-[340px] sm:min-h-[360px]">
+            <!-- FRONT OF CARD -->
+            <div class="flip-card-front bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-6 sm:p-8 shadow-xl flex flex-col justify-between min-h-[340px] sm:min-h-[360px]">
+              <div class="flex items-center justify-between">
+                <span id="card-front-tag" class="px-3 py-1 rounded-full bg-white/15 text-indigo-100 text-xs font-bold uppercase tracking-wider">
+                  Question 1 • 100 Marks
+                </span>
+                <span class="text-xs font-semibold text-indigo-200">
+                  Tap card to flip 🔄
+                </span>
+              </div>
+
+              <div class="my-auto py-5 text-center">
+                <h2 id="card-front-title" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+                  Contract of Service vs Contract for Service
+                </h2>
+                <p id="card-front-prompt" class="mt-3 text-xs sm:text-sm text-indigo-100/95 max-w-xl mx-auto leading-relaxed">
+                  Prompt summary
+                </p>
+              </div>
+
+              <div class="text-center text-xs text-amber-200 font-medium">
+                Say the <strong>Act + Year</strong>, <strong>Cases</strong>, and <strong>Background • Issue • Ruling</strong> out loud before flipping!
+              </div>
+            </div>
+
+            <!-- BACK OF CARD -->
+            <div class="flip-card-back bg-slate-50 border-2 border-indigo-200 text-slate-800 p-5 sm:p-6 shadow-xl flex flex-col justify-between min-h-[340px] sm:min-h-[360px] absolute inset-0 overflow-y-auto">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
+                  <h3 id="card-back-title" class="text-base sm:text-lg font-extrabold text-slate-900">
+                    Question 1
+                  </h3>
+                  <span id="card-back-act" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold">
+                    Key Act &amp; Cases
+                  </span>
+                </div>
+
+                <div class="space-y-2.5 mt-3 text-xs sm:text-sm leading-relaxed">
+                  <div class="bg-white rounded-xl p-3 border border-slate-200">
+                    <span class="font-extrabold text-sky-700 uppercase text-[11px] tracking-wider block mb-0.5">
+                      1. Background (Reality)
+                    </span>
+                    <p id="card-back-bg" class="text-slate-700"></p>
+                  </div>
+
+                  <div class="bg-white rounded-xl p-3 border border-slate-200">
+                    <span class="font-extrabold text-indigo-700 uppercase text-[11px] tracking-wider block mb-0.5">
+                      2. Issue (Reason + Act + Years)
+                    </span>
+                    <p id="card-back-issue" class="text-slate-700"></p>
+                  </div>
+
+                  <div class="bg-emerald-50/90 rounded-xl p-3 border border-emerald-200">
+                    <span class="font-extrabold text-emerald-800 uppercase text-[11px] tracking-wider block mb-0.5">
+                      3. Ruling (Result + Cases + Remedy)
+                    </span>
+                    <p id="card-back-ruling" class="text-slate-900 font-medium"></p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center text-[11px] text-slate-400 mt-2.5">
+                Tap card again to flip back
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Outside the Card -->
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
+            <button onclick="prevCard()" class="game-btn rounded-xl px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              ← Prev
+            </button>
+            <button onclick="flipCurrentCard()" class="game-btn rounded-xl px-5 py-3 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-sm">
+              Flip Card 🔄
+            </button>
+            <button onclick="nextCard()" class="game-btn rounded-xl px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              Next →
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
+            <button onclick="markCardStatus('retry')" class="game-btn flex-1 sm:flex-initial rounded-xl px-4 py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm">
+              🔁 Review Again
+            </button>
+            <button onclick="markCardStatus('gotit')" class="game-btn flex-1 sm:flex-initial rounded-xl px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm">
+              ✅ Got It!
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Quick Exam Formula Reminder -->
+    <footer class="mt-5 bg-white/85 rounded-2xl border border-slate-200/80 p-4 text-center text-xs sm:text-sm text-slate-600">
+      <span class="font-extrabold text-indigo-700">May 2026 Exam Rule:</span>
+      Answer <strong>3 out of 5 questions</strong> (100 marks each). Write every answer in 3 clear steps:
+      <strong>Background (Reality) → Issue (Reason) → Ruling (Result)</strong>.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL SCORE & STREAK STATE
+    // =========================================================================
+    let totalScore = 0;
+    let currentStreak = 0;
+
+    function updateScoreboard(pointsDelta, isCorrect) {
+      if (isCorrect) {
+        currentStreak += 1;
+        const streakBonus = currentStreak >= 3 ? 5 : 0;
+        totalScore += pointsDelta + streakBonus;
+        if (currentStreak > 0 && currentStreak % 4 === 0) {
+          launchConfetti();
+        }
+      } else {
+        currentStreak = 0;
+      }
+      document.getElementById('score-display').textContent = `${totalScore} ⭐`;
+      document.getElementById('streak-display').textContent = `${currentStreak} 🔥`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // =========================================================================
+    // 2. MODE SWITCHER
+    // =========================================================================
+    function switchMode(mode) {
+      const modes = ['quiz', 'builder', 'cards'];
+      modes.forEach(m => {
+        const section = document.getElementById(`mode-${m}`);
+        const tab = document.getElementById(`tab-${m}`);
+        if (m === mode) {
+          section.classList.remove('hidden');
+          tab.className = 'game-btn rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 bg-indigo-600 text-white border border-indigo-700';
+        } else {
+          section.classList.add('hidden');
+          tab.className = 'game-btn rounded-xl px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+        }
+      });
+
+      if (mode === 'cards') {
+        renderFlashcard();
+      }
+    }
+
+    // =========================================================================
+    // 3. MODE 1: EXAM PAPER QUIZ (ALL 5 QUESTIONS FROM MAY 2026 EXAM)
+    // =========================================================================
+    const EXAM_QUIZ_BANK = [
+      // --- QUESTION 3(a): JOHNNY (50 MARKS) ---
+      {
+        group: 'q3',
+        qTag: 'Question 3(a) • Johnny (50 Marks)',
+        birTag: 'Focus: Cases & Disproportionate Punishment',
+        title: 'Johnny worked as a caretaker for 20 years, closed early before Easter thinking it was normal custom, and accidentally locked a student inside. Which case best shows firing him for gross misconduct was too harsh?',
+        hint: 'Think of a loyal worker with 17 years of good service who made an honest mistake.',
+        correct: 'Romano v Avoca (Unfair Dismissals Acts 1977–2015)',
+        options: [
+          'Romano v Avoca (Unfair Dismissals Acts 1977–2015)',
+          'Brennan v Paddy Power (Unfair Dismissals Acts 1977–2015)',
+          'Manning v 6Cats (Temporary Agency Work Act 2012)',
+          'Beresford v SMMABS (Employment Equality Acts 1998–2021)'
+        ],
+        explanation: 'Spot on! In Romano v Avoca, firing a head chef with 17 years of good work was unfair (€40,000) because dismissal was too harsh for the mistake. Johnny has 20 years of service and made an honest error.'
+      },
+      {
+        group: 'q3',
+        qTag: 'Question 3(a) • Johnny (50 Marks)',
+        birTag: 'Focus: Fair Procedures & Contrast',
+        title: 'In Johnny’s case, which two cases help you compare fair procedures vs. an employer acting reasonably after fair steps?',
+        hint: 'One case had the same manager investigate and fire; the other had fair steps and reasonable judgment.',
+        correct: 'Loughran v Almac (unfair steps) and Brennan v Paddy Power (fair steps & reasonable)',
+        options: [
+          'Loughran v Almac (unfair steps) and Brennan v Paddy Power (fair steps & reasonable)',
+          "O'Neill v WIDA and Beresford v SMMABS",
+          'Manning v 6Cats and X Internet v Rooney',
+          'Flannery v Xerotech Ltd and Manning v 6Cats'
+        ],
+        explanation: 'Yes! Use Loughran v Almac to show the college must follow fair investigation/disciplinary steps, and contrast Brennan v Paddy Power (where fair steps and reasonable judgment made dismissal fair).'
+      },
+      {
+        group: 'q3',
+        qTag: 'Question 3(a) • Johnny (50 Marks)',
+        birTag: 'Focus: Ruling (Result) & Remedies',
+        title: 'Johnny cannot find a new job because his record says "dismissed for gross misconduct." What remedies can he ask for at the WRC?',
+        hint: 'Under the Unfair Dismissals Acts 1977–2015, there are 3 main remedies.',
+        correct: 'Reinstatement, re-engagement, or compensation up to 104 weeks’ pay',
+        options: [
+          'Reinstatement, re-engagement, or compensation up to 104 weeks’ pay',
+          'Only a written apology with zero financial compensation',
+          'Automatic company shares (RSUs) counted as weekly pay',
+          'A minimum 2-week statutory redundancy lump sum only'
+        ],
+        explanation: 'Exactly! Under the Unfair Dismissals Acts 1977–2015, the WRC can order reinstatement (old job back), re-engagement (similar job back), or compensation up to 104 weeks’ financial loss.'
+      },
+
+      // --- QUESTION 3(b): MARY (50 MARKS) ---
+      {
+        group: 'q3',
+        qTag: 'Question 3(b) • Mary (50 Marks)',
+        birTag: 'Focus: Issue (Reason) — Redundancy vs Unfair Dismissal',
+        title: 'Mary’s branch of XYZ Limited closed and she was made redundant, even though she also worked in other areas of XYZ Limited and the company then hired new staff for jobs she could do. Why is her dismissal likely unfair?',
+        hint: 'Redundancy must be genuine and fair across the whole company, not just one closed branch.',
+        correct: 'XYZ failed to consider her for suitable alternative roles across the wider company',
+        options: [
+          'XYZ failed to consider her for suitable alternative roles across the wider company',
+          'A company can never close a branch under Irish law',
+          'Redundancy is only allowed for part-time agency staff',
+          'Mary had to pay the company to apply for the new roles'
+        ],
+        explanation: 'Spot on! Under the Unfair Dismissals Acts 1977–2015 (and Redundancy Payments Acts), an employer must act reasonably, use fair selection, and look for suitable alternative work across the whole company—especially since Mary already worked in other areas.'
+      },
+      {
+        group: 'q3',
+        qTag: 'Question 3(b) • Mary (50 Marks)',
+        birTag: 'Focus: Ruling (Result) for Mary',
+        title: 'What is the best advice (Ruling / Result) to give Mary under the Unfair Dismissals Acts 1977–2015?',
+        hint: 'If a redundancy is not genuine or fair selection/alternative roles were skipped, it becomes an unfair dismissal.',
+        correct: 'She can claim unfair dismissal at the WRC because recruiting others for roles she could fill shows the redundancy was unfair',
+        options: [
+          'She can claim unfair dismissal at the WRC because recruiting others for roles she could fill shows the redundancy was unfair',
+          'She has no rights because her specific branch stopped trading',
+          'She can only bring a claim under the Organisation of Working Time Act 1997',
+          'She must resign first to claim constructive dismissal like in Flannery v Xerotech'
+        ],
+        explanation: 'Great job! Recruiting new staff for positions Mary could have filled is strong evidence of unfair dismissal, giving her a solid WRC claim for reinstatement, re-engagement, or compensation.'
+      },
+
+      // --- QUESTION 1: CONTRACT OF SERVICE VS CONTRACT FOR SERVICE (100 MARKS) ---
+      {
+        group: 'q12',
+        qTag: 'Question 1 • Worker Status (100 Marks)',
+        birTag: 'Focus: Case Law — Real Control Over Contract Labels',
+        title: 'In Question 1, courts decide if someone has a "contract of service" (employee) or "contract for service" (independent contractor). Which of your 8 core cases shows courts look at real daily control over contract labels?',
+        hint: 'Think of the Employer of Record / agency case.',
+        correct: 'Manning v 6Cats (Protection of Employees (Temporary Agency Work) Act 2012)',
+        options: [
+          'Manning v 6Cats (Protection of Employees (Temporary Agency Work) Act 2012)',
+          'Romano v Avoca (Unfair Dismissals Acts 1977–2015)',
+          "O'Neill v WIDA (Protected Disclosures Act 2014)",
+          'X Internet v Rooney (Unfair Dismissals Acts 1977–2015)'
+        ],
+        explanation: 'Yes! Start Question 1 with Manning v 6Cats to show that courts look at the real working relationship and who controls the daily work—not just the written contract label.'
+      },
+      {
+        group: 'q12',
+        qTag: 'Question 1 • Worker Status (100 Marks)',
+        birTag: 'Focus: Supreme Court Tests for Employee vs Contractor',
+        title: 'Which set of 4 classic tests do Irish courts (such as in Henry Denny & Sons / Karshan) use to check if a worker is an employee?',
+        hint: 'Think: Who directs the work, ongoing obligation to offer/accept work, part of the business, and profit/risk.',
+        correct: 'Control, Mutuality of Obligation, Integration, and Enterprise / Economic Reality',
+        options: [
+          'Control, Mutuality of Obligation, Integration, and Enterprise / Economic Reality',
+          'Rest breaks, Night work, Annual leave, and Public holidays',
+          'Protected disclosure, Penalisation, Redundancy, and RSUs',
+          'Safety statement, Risk assessment, PPE, and Fire drills'
+        ],
+        explanation: 'Spot on! Explaining those 4 tests—Control, Mutuality of Obligation, Integration, and Enterprise/Economic Reality (plus personal service/substitution)—earns top marks on Question 1.'
+      },
+
+      // --- QUESTION 2(a): EMPLOYMENT (MISCELLANEOUS PROVISIONS) ACT 2018 (100 MARKS) ---
+      {
+        group: 'q12',
+        qTag: 'Question 2(a) • Precarious Work (100 Marks)',
+        birTag: 'Focus: Employment (Miscellaneous Provisions) Act 2018',
+        title: 'Under the Employment (Miscellaneous Provisions) Act 2018, within how many days must an employer give a new employee their 5 core terms of employment in writing?',
+        hint: 'It is known as the "Day ___ Statement" (employer name, employee name, address, contract duration, pay rate/reference period, and expected hours).',
+        correct: 'Within 5 days of starting work ("Day 5 Statement")',
+        options: [
+          'Within 5 days of starting work ("Day 5 Statement")',
+          'Within 6 months of finishing probation',
+          'Only when the worker asks in writing after 1 year',
+          'Within 60 days of signing a redundancy form'
+        ],
+        explanation: 'Yes! The 2018 Act requires employers to give the 5 core terms in writing within 5 days ("Day 5 Statement")—and failing to do so is a criminal offence.'
+      },
+      {
+        group: 'q12',
+        qTag: 'Question 2(a) • Precarious Work (100 Marks)',
+        birTag: 'Focus: Banded Hours & Zero-Hours Ban',
+        title: 'How else does the Employment (Miscellaneous Provisions) Act 2018 protect workers with uncertain hours?',
+        hint: 'Think about contracts with 0 guaranteed hours and workers who regularly work more hours than written in their contract.',
+        correct: 'Bans most zero-hours contracts, creates "banded hours" requests, and sets minimum payments',
+        options: [
+          'Bans most zero-hours contracts, creates "banded hours" requests, and sets minimum payments',
+          'Allows employers to cancel shifts with zero pay at any time',
+          'Forces all staff to become self-employed contractors',
+          'Caps unfair dismissal awards at 10 weeks’ pay'
+        ],
+        explanation: 'Brilliant! Key points for Q2(a): (1) Day 5 core terms, (2) ban on zero-hours contracts (except genuine casual/emergency work), (3) right to request Banded Hours if actual hours exceed contract hours over 12 months, (4) minimum payment when called in, and (5) anti-penalisation.'
+      },
+
+      // --- QUESTION 2(b): PARENTAL LEAVE ACTS 1998–2023 (100 MARKS) ---
+      {
+        group: 'q12',
+        qTag: 'Question 2(b) • Parental Leave (100 Marks)',
+        birTag: 'Focus: Parental Leave Acts 1998–2023 Provisions',
+        title: 'Under the Parental Leave Acts 1998–2023 (as amended), how many weeks of unpaid parental leave can an eligible parent take per child, and up to what age of the child?',
+        hint: 'It increased from 18 weeks to 26 weeks for children up to age 12.',
+        correct: '26 weeks of unpaid leave per child up to age 12 (16 if child has a disability)',
+        options: [
+          '26 weeks of unpaid leave per child up to age 12 (16 if child has a disability)',
+          '2 weeks of paid leave only before the baby is 6 months old',
+          '52 weeks of full pay for any family holiday',
+          '5 days of leave only if the employer approves in advance'
+        ],
+        explanation: 'Spot on! Under the Parental Leave Acts 1998–2023, parents get 26 weeks unpaid parental leave per child up to age 12 (16 for disability), plus Force Majeure urgent family leave (3 days in 12 months / 5 days in 36 months) and protection from penalisation.'
+      },
+
+      // --- QUESTION 4: EQUAL PAY CLAIM (100 MARKS) ---
+      {
+        group: 'q45',
+        qTag: 'Question 4 • Equal Pay Claim (100 Marks)',
+        birTag: 'Focus: Four Conditions for Equal Pay',
+        title: 'Under the Employment Equality Acts 1998–2021, what are the 4 conditions a worker must satisfy to bring an Equal Pay Claim?',
+        hint: 'Think: Comparator, Same Employer, Like Work, and Pay Difference not based on non-gender grounds.',
+        correct: '1. Comparator of opposite sex • 2. Same/associated employer • 3. Performing "like work" • 4. Pay gap not due to grounds other than sex',
+        options: [
+          '1. Comparator of opposite sex • 2. Same/associated employer • 3. Performing "like work" • 4. Pay gap not due to grounds other than sex',
+          '1. At least 10 years service • 2. Night shift work • 3. Trade union membership • 4. Written warning',
+          '1. Agency contract • 2. Self-employed VAT number • 3. Own vehicle • 4. Zero-hours roster',
+          '1. Whistleblowing report • 2. Safety statement • 3. Fridge temperature log • 4. RSU shares'
+        ],
+        explanation: 'Nailed it! Those 4 conditions (Section 19 / Section 29 Employment Equality Acts 1998–2021) are the exact backbone of Question 4—plus explaining the 3 types of "like work" (same work, similar work, or work of equal value).'
+      },
+      {
+        group: 'q45',
+        qTag: 'Question 4 • Equal Pay Claim (100 Marks)',
+        birTag: 'Focus: Meaning of "Like Work" & Case Law',
+        title: 'In an Equal Pay Claim, what are the 3 ways two jobs can count as "like work" (as seen in cases like Brides v Minister for Agriculture or Enderby)?',
+        hint: 'They do not have to have the exact same job title!',
+        correct: 'Same/interchangeable work, similar work (minor differences), or work of equal value (skill, effort, responsibility)',
+        options: [
+          'Same/interchangeable work, similar work (minor differences), or work of equal value (skill, effort, responsibility)',
+          'Only when both workers were hired on the exact same day',
+          'Only when both workers earn minimum wage',
+          'Only when both workers work in different companies'
+        ],
+        explanation: 'Yes! Explaining all 3 branches of "like work" (same work, similar work, and equal value) plus employer defences (objective grounds other than gender, e.g. genuine market forces/qualifications) gets full marks.'
+      },
+
+      // --- QUESTION 5: HEALTH, SAFETY AND WELFARE AT WORK ACTS 2005–2014 (100 MARKS) ---
+      {
+        group: 'q45',
+        qTag: 'Question 5 • Health & Safety (100 Marks)',
+        birTag: 'Focus: Key Duties Under the 2005–2014 Acts',
+        title: 'Under the Health, Safety and Welfare at Work Acts 2005–2014, what core documents and duties must every employer put in place?',
+        hint: 'Think of identifying dangers in writing and protecting staff "so far as is reasonably practicable."',
+        correct: 'Hazard identification, written Risk Assessments, a Safety Statement, training/PPE, and safe systems of work',
+        options: [
+          'Hazard identification, written Risk Assessments, a Safety Statement, training/PPE, and safe systems of work',
+          'Only buying first-aid plasters after an accident happens',
+          'Giving every worker a Day 5 banded-hours statement',
+          'Paying equal pay comparators across branches'
+        ],
+        explanation: 'Spot on! Section 8 (general employer duties), Section 19 (hazard/risk assessment), and Section 20 (written Safety Statement) are the must-know rules for Question 5.'
+      },
+      {
+        group: 'q45',
+        qTag: 'Question 5 • Health & Safety (100 Marks)',
+        birTag: 'Focus: Why It Brought Safety to the Top of the Agenda',
+        title: 'How did the Health, Safety and Welfare at Work Acts 2005–2014 bring health and safety to the top of the agenda for employers?',
+        hint: 'Think about personal liability for managers/directors, heavy fines, and HSA enforcement.',
+        correct: 'It imposed strict duties, HSA inspections/notices, heavy fines/imprisonment, and personal liability for directors/managers',
+        options: [
+          'It imposed strict duties, HSA inspections/notices, heavy fines/imprisonment, and personal liability for directors/managers',
+          'It removed all safety duties from small businesses',
+          'It replaced safety inspections with voluntary self-reporting only',
+          'It made employees pay for their own safety equipment'
+        ],
+        explanation: 'Exactly! Personal liability for directors/managers (Section 80), big fines (up to €3 million on indictment), HSA Improvement/Prohibition Notices, and anti-penalisation pushed safety right to the boardroom table.'
+      }
+    ];
+
+    let activeQuizFilter = 'all';
+    let quizDeck = [...EXAM_QUIZ_BANK];
+    let quizIndex = 0;
+    let quizAnswered = false;
+    let quizCorrectCount = 0;
+
+    function setQuizFilter(filter) {
+      activeQuizFilter = filter;
+      const btns = {
+        all: document.getElementById('filter-all'),
+        q3: document.getElementById('filter-q3'),
+        q12: document.getElementById('filter-q12'),
+        q45: document.getElementById('filter-q45')
+      };
+      Object.entries(btns).forEach(([key, el]) => {
+        if (key === filter) {
+          el.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+        } else {
+          el.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      resetQuizRound();
+    }
+
+    function resetQuizRound() {
+      quizDeck = activeQuizFilter === 'all'
+        ? [...EXAM_QUIZ_BANK]
+        : EXAM_QUIZ_BANK.filter(q => q.group === activeQuizFilter);
+      quizIndex = 0;
+      quizCorrectCount = 0;
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('quiz-question-area').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const q = quizDeck[quizIndex];
+      document.getElementById('quiz-badge').textContent = `Question ${quizIndex + 1} / ${quizDeck.length}`;
+      document.getElementById('quiz-q-tag').textContent = q.qTag;
+      document.getElementById('quiz-bir-tag').textContent = q.birTag;
+      document.getElementById('quiz-prompt-title').textContent = q.title;
+      document.getElementById('quiz-prompt-hint').textContent = `💡 Hint: ${q.hint}`;
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.add('hidden');
+      document.getElementById('quiz-next-wrap').classList.add('hidden');
+
+      const optionsGrid = document.getElementById('quiz-options');
+      optionsGrid.innerHTML = '';
+
+      const shuffledOptions = shuffleArray(q.options);
+      shuffledOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'game-btn rounded-xl p-4 text-left bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 font-semibold text-sm text-slate-800 leading-snug';
+        btn.textContent = opt;
+        btn.onclick = () => handleQuizAnswer(btn, opt, q);
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(clickedBtn, selectedOpt, q) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const isCorrect = selectedOpt === q.correct;
+      if (isCorrect) quizCorrectCount++;
+      updateScoreboard(10, isCorrect);
+
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.correct) {
+          btn.className = 'rounded-xl p-4 text-left bg-emerald-100 border-2 border-emerald-500 font-bold text-sm text-emerald-950 leading-snug';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.className = 'rounded-xl p-4 text-left bg-rose-100 border-2 border-rose-500 font-bold text-sm text-rose-950 leading-snug';
+        } else {
+          btn.className = 'rounded-xl p-4 text-left bg-slate-50 border-2 border-slate-200 text-sm text-slate-400 leading-snug opacity-70';
+        }
+      });
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden');
+      if (isCorrect) {
+        feedbackEl.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-extrabold text-sm text-emerald-800 mb-1">✅ Spot on! (+10 pts)</div>
+          <p class="text-sm leading-relaxed">${q.explanation}</p>
+        `;
+      } else {
+        feedbackEl.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 bg-amber-50 text-amber-950 animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-extrabold text-sm text-amber-800 mb-1">💡 Good try — remember this for your May 2026 paper!</div>
+          <p class="text-sm leading-relaxed">${q.explanation}</p>
+        `;
+      }
+
+      document.getElementById('quiz-next-wrap').classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      if (quizIndex >= quizDeck.length) {
+        document.getElementById('quiz-question-area').classList.add('hidden');
+        document.getElementById('quiz-summary').classList.remove('hidden');
+        document.getElementById('quiz-summary-text').textContent =
+          `You scored ${quizCorrectCount} out of ${quizDeck.length}! You are getting faster and clearer on every question.`;
+        if (quizCorrectCount >= Math.ceil(quizDeck.length * 0.75)) {
+          launchConfetti();
+        }
+      } else {
+        renderQuizQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 4. MODE 2: BIR / RRR ANSWER BUILDER (MAY 2026 EXAM QUESTIONS)
+    // =========================================================================
+    const BUILDER_QUESTIONS = [
+      {
+        id: 'q3a',
+        shortTitle: 'Q3(a): Johnny (50m)',
+        label: '📋 Question 3(a) — Johnny, Caretaker (50 Marks)',
+        story: 'Johnny worked as a caretaker at Mayor Street College for 20 years. In April 2026, he closed up early at 6pm (instead of 11pm) before Easter after all cars left, thinking it was normal custom, and accidentally locked a student inside who set off the alarm. He was fired for gross misconduct and cannot find new work.',
+        steps: [
+          {
+            prompt: 'Step 1: Pick the best Background (Reality) opening for Johnny:',
+            correct: 'I have been asked to advise Johnny, a caretaker with 20 years of service at Mayor Street College, who was dismissed for gross misconduct after closing early before Easter (believing it was custom) and accidentally locking a student inside.',
+            distractors: [
+              'I have been asked to advise Johnny regarding a claim for unpaid annual leave and night-shift rest breaks under the Organisation of Working Time Act 1997.',
+              'Johnny was an independent self-employed contractor who owned his own college building and substituted another caretaker.'
+            ],
+            tip: 'Always start Background (Reality) by naming the worker, their 20 years of service, and the exact mistake/reason they were fired!'
+          },
+          {
+            prompt: 'Step 2: Pick the best Issue (Reason + Act + Years) paragraph:',
+            correct: 'Under the Unfair Dismissals Acts 1977–2015, a dismissal must be for a substantial reason, follow fair procedures, and fall within the band of reasonable responses—especially considering long service and whether the worker acted honestly.',
+            distractors: [
+              'Under the Protected Disclosures Act 2014 (as amended 2022), Johnny is protected because he reported financial wrongdoing by the college board.',
+              'Under the Employment Equality Acts 1998–2021, Johnny must prove he has a comparator of the opposite sex earning higher wages.'
+            ],
+            tip: 'Name the Unfair Dismissals Acts 1977–2015 and state the core rule: fair steps + reasonable, proportionate punishment.'
+          },
+          {
+            prompt: 'Step 3: Pick the best Ruling (Result + Cases + Remedy) advice:',
+            correct: 'Johnny has a strong unfair dismissal claim at the WRC. Like in Romano v Avoca, firing a loyal worker of 20 years was too harsh for an honest error, and like Loughran v Almac (unlike Brennan v Paddy Power), the college must follow fair steps. He can seek reinstatement, re-engagement, or compensation up to 104 weeks’ pay.',
+            distractors: [
+              'Johnny will lose completely because locking a door early automatically prevents any claim under Irish employment law.',
+              'Johnny can only claim company shares (RSUs) as weekly pay under X Internet v Rooney.'
+            ],
+            tip: 'Connecting Romano v Avoca (long service / too harsh), Loughran v Almac (fair steps), and Brennan v Paddy Power (contrast) guarantees high marks!'
+          }
+        ]
+      },
+      {
+        id: 'q3b',
+        shortTitle: 'Q3(b): Mary (50m)',
+        label: '📋 Question 3(b) — Mary, Branch Closure (50 Marks)',
+        story: 'Mary worked in a branch of XYZ Limited which stopped trading, and she was made redundant. However, her job also involved working in other areas of the same company, and after making her redundant, XYZ Limited recruited other staff for positions she could have filled.',
+        steps: [
+          {
+            prompt: 'Step 1: Pick the best Background (Reality) opening for Mary:',
+            correct: 'I have been asked to advise Mary, who was made redundant when her branch of XYZ Limited closed, even though she also worked in other parts of XYZ Limited and the company later hired new staff for roles she could fill.',
+            distractors: [
+              'I have been asked to advise Mary after she resigned because her manager cut off her work emails without warning.',
+              'Mary was a temporary agency worker placed through an Employer of Record for a 3-month fixed project.'
+            ],
+            tip: 'Highlight the two key facts: (1) she worked across other areas of XYZ Limited, and (2) XYZ hired new staff for roles she could do.'
+          },
+          {
+            prompt: 'Step 2: Pick the best Issue (Reason + Act + Years) paragraph:',
+            correct: 'Under the Unfair Dismissals Acts 1977–2015 (and Redundancy Payments Acts), while genuine redundancy is a valid ground for dismissal, the employer must act reasonably, apply fair selection, and consider suitable alternative roles across the wider company.',
+            distractors: [
+              'Under the Health, Safety and Welfare at Work Acts 2005–2014, an employer must prepare a written Safety Statement before closing a shop.',
+              'Under the Parental Leave Acts 1998–2023, Mary is entitled to 26 weeks of unpaid leave when a branch closes.'
+            ],
+            tip: 'Show the examiner you know redundancy must be genuine and fair across the whole company, not just one branch.'
+          },
+          {
+            prompt: 'Step 3: Pick the best Ruling (Result + Remedy) advice:',
+            correct: 'Mary has a strong claim for unfair dismissal at the WRC. Because she worked across other areas of XYZ Limited and new staff were recruited for jobs she could have filled, failing to offer her those roles makes the redundancy unfair. She can seek reinstatement, re-engagement, or compensation (up to 104 weeks’ pay).',
+            distractors: [
+              'Mary has no legal rights because once one branch closes, an employer never has to check other departments.',
+              'Mary must pay back her redundancy lump sum before she is allowed to talk to the WRC.'
+            ],
+            tip: 'Clear advice + the 3 WRC remedies (reinstatement, re-engagement, compensation up to 104 weeks) finishes Q3(b) cleanly.'
+          }
+        ]
+      },
+      {
+        id: 'q1',
+        shortTitle: 'Q1: Status (100m)',
+        label: '📋 Question 1 — Employee vs. Independent Contractor (100 Marks)',
+        story: 'When seeking to determine if a contract is one of service (employment relationship) or a contract for service (independent contractor), set out and explain the tests and case law used by the courts.',
+        steps: [
+          {
+            prompt: 'Step 1: Pick the best Background (Reality) setup:',
+            correct: 'Irish courts distinguish between a "contract of service" (an employee with full statutory rights) and a "contract for service" (an independent self-employed contractor) by examining how the work operates in reality.',
+            distractors: [
+              'Every worker who signs a piece of paper saying "self-employed" automatically loses all employment rights in Ireland.',
+              'Contract of service only applies to workers who work less than 5 hours per week.'
+            ],
+            tip: 'Define both terms clearly in simple English right at the start.'
+          },
+          {
+            prompt: 'Step 2: Pick the best Issue (Reason + Tests + Case Law) paragraph:',
+            correct: 'As confirmed in Manning v 6Cats (under the Protection of Employees (Temporary Agency Work) Act 2012) and Supreme Court cases like Henry Denny & Sons and Karshan, courts look beyond contract labels using 4 main tests: Control, Mutuality of Obligation, Integration, and Enterprise / Economic Reality (plus personal service vs. substitution).',
+            distractors: [
+              'Courts only check whether the worker wears a uniform or brings their own lunch to work.',
+              'Courts decide worker status solely under the Protected Disclosures Act 2014 (as amended 2022).'
+            ],
+            tip: 'Combining Manning v 6Cats with the 4 classic tests (Control, Mutuality of Obligation, Integration, Enterprise) hits both your core cases and syllabus tests!'
+          },
+          {
+            prompt: 'Step 3: Pick the best Ruling (Result / Implications) summary:',
+            correct: 'If the tests show the worker is an employee, they gain full protection under the Unfair Dismissals Acts 1977–2015, Organisation of Working Time Act 1997, equality laws, and redundancy rights; if truly self-employed, those statutory protections do not apply.',
+            distractors: [
+              'Regardless of the tests, independent contractors can always claim 104 weeks’ unfair dismissal compensation.',
+              'Employees are responsible for paying their own employer PRSI and VAT.'
+            ],
+            tip: 'Always explain why status matters: employees get unfair dismissal, holiday, and redundancy rights!'
+          }
+        ]
+      },
+      {
+        id: 'q4',
+        shortTitle: 'Q4: Equal Pay (100m)',
+        label: '📋 Question 4 — Equal Pay Claim Conditions (100 Marks)',
+        story: 'To pursue an Equal Pay Claim, the claimant must satisfy certain conditions. Set out and explain the four conditions required, using case law and statute to illustrate your answer.',
+        steps: [
+          {
+            prompt: 'Step 1: Pick the best Background (Reality) opening:',
+            correct: 'An Equal Pay Claim arises where a worker is paid less than a colleague of the opposite sex doing equal or comparable work, and seeks equal pay under Irish equality law.',
+            distractors: [
+              'An Equal Pay Claim applies whenever two workers of the same sex have a disagreement about overtime.',
+              'An Equal Pay Claim only applies to CEOs claiming unvested company shares (RSUs).'
+            ],
+            tip: 'State plainly what an equal pay claim is about in 1 short sentence.'
+          },
+          {
+            prompt: 'Step 2: Pick the best Issue (Reason + Act + 4 Conditions) paragraph:',
+            correct: 'Under the Employment Equality Acts 1998–2021 (Sections 19 & 29), the claimant must satisfy 4 conditions: (1) a comparator of the opposite sex, (2) employed by the same or an associated employer, (3) performing "like work" (same work, similar work, or work of equal value), and (4) the pay gap is not justified by objective grounds other than sex.',
+            distractors: [
+              'Under the Unfair Dismissals Acts 1977–2015, the claimant must prove they worked for at least 17 years like in Romano v Avoca.',
+              'Under the Parental Leave Acts 1998–2023, both workers must be parents of children under age 12.'
+            ],
+            tip: 'List all 4 conditions clearly with numbers (1, 2, 3, 4) so the examiner can tick off every mark!'
+          },
+          {
+            prompt: 'Step 3: Pick the best Ruling (Result + Case Law + Defences) summary:',
+            correct: 'Cases like Brides v Minister for Agriculture and Enderby confirm that jobs with different titles can still be "work of equal value." Unless the employer proves an objective non-gender defence (such as genuine market forces or seniority), the claimant wins equal pay and arrears at the WRC.',
+            distractors: [
+              'If the two workers have different job titles, the Equal Pay Claim is automatically dismissed.',
+              'The employer can defend unequal pay simply by saying "men traditionally earn more in this sector."'
+            ],
+            tip: 'Mentioning "work of equal value" and objective defences completes a 100-mark Equal Pay answer.'
+          }
+        ]
+      },
+      {
+        id: 'q5',
+        shortTitle: 'Q5: Safety (100m)',
+        label: '📋 Question 5 — Health, Safety and Welfare at Work (100 Marks)',
+        story: 'Explain the provisions of the Health, Safety and Welfare at Work Acts 2005–2014, including how this Act has brought Health, Safety and Welfare to the top of the agenda for employers.',
+        steps: [
+          {
+            prompt: 'Step 1: Pick the best Background (Reality) opening:',
+            correct: 'Workplace accidents and occupational illnesses carry serious human and financial costs, so Irish law places strict duties on employers and employees to prevent harm at work.',
+            distractors: [
+              'Workplace safety is optional in Ireland unless an employee asks for a Safety Statement in writing.',
+              'The Health, Safety and Welfare at Work Acts only apply to hospital workers.'
+            ],
+            tip: 'Keep the Background short and focused on preventing workplace harm.'
+          },
+          {
+            prompt: 'Step 2: Pick the best Issue (Reason + Act + Core Duties) paragraph:',
+            correct: 'Under the Health, Safety and Welfare at Work Acts 2005–2014, employers must ensure safety "so far as is reasonably practicable" (Section 8)—by providing safe equipment, training, and PPE, carrying out written Risk Assessments (Section 19), preparing a written Safety Statement (Section 20), and protecting workers from penalisation for raising safety concerns.',
+            distractors: [
+              'Under the Employment (Miscellaneous Provisions) Act 2018, employers must give a Day 5 banded-hours statement instead of risk assessments.',
+              'Under the Protection of Employees (Temporary Agency Work) Act 2012, agency staff have no safety rights.'
+            ],
+            tip: 'Remember the big three sections: Section 8 (general duty), Section 19 (Risk Assessment), and Section 20 (Safety Statement).'
+          },
+          {
+            prompt: 'Step 3: Pick the best Ruling (Result — Why Top of Agenda) conclusion:',
+            correct: 'The Acts brought safety to the top of the employer agenda through strong Health and Safety Authority (HSA) inspections, Improvement and Prohibition Notices, heavy fines (up to €3 million), and personal criminal liability for directors and managers (Section 80).',
+            distractors: [
+              'Directors and managers can never be held personally responsible for safety failures.',
+              'The HSA can only send polite reminder letters with no legal power to stop unsafe work.'
+            ],
+            tip: 'HSA notices + big fines + personal liability for directors explain directly why safety is at the top of the agenda!'
+          }
+        ]
+      }
+    ];
+
+    let activeBuilderIdx = 0;
+    let builderStepIdx = 0;
+
+    function initBuilderTabs() {
+      const container = document.getElementById('builder-tabs');
+      container.innerHTML = '';
+      BUILDER_QUESTIONS.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `btab-${idx}`;
+        btn.textContent = item.shortTitle;
+        btn.onclick = () => selectBuilderQuestion(idx);
+        container.appendChild(btn);
+      });
+      selectBuilderQuestion(0);
+    }
+
+    function selectBuilderQuestion(idx) {
+      activeBuilderIdx = idx;
+      BUILDER_QUESTIONS.forEach((_, i) => {
+        const btn = document.getElementById(`btab-${i}`);
+        if (i === idx) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      resetCurrentBuilder();
+    }
+
+    function resetCurrentBuilder() {
+      builderStepIdx = 0;
+      const q = BUILDER_QUESTIONS[activeBuilderIdx];
+      document.getElementById('builder-q-label').textContent = q.label;
+      document.getElementById('builder-story-text').textContent = q.story;
+
+      // Reset 3 assembled slots
+      document.getElementById('slot-bg').className = 'rounded-xl p-3.5 border-2 border-dashed border-sky-300 bg-sky-50/50 transition-all';
+      document.getElementById('slot-bg-text').className = 'text-xs sm:text-sm text-slate-400 italic mt-1';
+      document.getElementById('slot-bg-text').textContent = 'Pick the best Background sentence below...';
+
+      document.getElementById('slot-issue').className = 'rounded-xl p-3.5 border-2 border-dashed border-indigo-300 bg-indigo-50/40 transition-all';
+      document.getElementById('slot-issue-text').className = 'text-xs sm:text-sm text-slate-400 italic mt-1';
+      document.getElementById('slot-issue-text').textContent = 'Waiting for Step 2...';
+
+      document.getElementById('slot-ruling').className = 'rounded-xl p-3.5 border-2 border-dashed border-emerald-300 bg-emerald-50/40 transition-all';
+      document.getElementById('slot-ruling-text').className = 'text-xs sm:text-sm text-slate-400 italic mt-1';
+      document.getElementById('slot-ruling-text').textContent = 'Waiting for Step 3...';
+
+      document.getElementById('builder-choices-area').classList.remove('hidden');
+      document.getElementById('builder-complete-area').classList.add('hidden');
+
+      renderBuilderStep();
+    }
+
+    function renderBuilderStep() {
+      const q = BUILDER_QUESTIONS[activeBuilderIdx];
+      const step = q.steps[builderStepIdx];
+
+      document.getElementById('builder-step-badge').textContent = `Step ${builderStepIdx + 1} of 3`;
+      document.getElementById('builder-step-prompt').textContent = step.prompt;
+
+      const fb = document.getElementById('builder-feedback');
+      fb.classList.add('hidden');
+
+      const optionsBox = document.getElementById('builder-options');
+      optionsBox.innerHTML = '';
+
+      const choices = shuffleArray([step.correct, ...step.distractors]);
+      choices.forEach(text => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'game-btn w-full rounded-xl p-3.5 sm:p-4 text-left bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 text-xs sm:text-sm font-medium text-slate-800 leading-relaxed';
+        btn.textContent = text;
+        btn.onclick = () => handleBuilderChoice(btn, text, step);
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleBuilderChoice(clickedBtn, selectedText, step) {
+      const isCorrect = selectedText === step.correct;
+      const fb = document.getElementById('builder-feedback');
+      fb.classList.remove('hidden');
+
+      if (!isCorrect) {
+        updateScoreboard(0, false);
+        clickedBtn.disabled = true;
+        clickedBtn.className = 'w-full rounded-xl p-3.5 sm:p-4 text-left bg-rose-50 border-2 border-rose-300 text-xs sm:text-sm text-rose-800 opacity-75 leading-relaxed';
+        fb.className = 'mt-4 rounded-xl p-3.5 border-2 border-amber-300 bg-amber-50 text-amber-950 text-xs sm:text-sm animate-pop';
+        fb.innerHTML = `<strong>💡 Not quite — try another card!</strong> ${step.tip}`;
+        return;
+      }
+
+      // Correct choice! Lock into the corresponding BIR / RRR box
+      updateScoreboard(15, true);
+
+      if (builderStepIdx === 0) {
+        document.getElementById('slot-bg').className = 'rounded-xl p-3.5 border-2 border-sky-400 bg-sky-50 transition-all animate-pop';
+        document.getElementById('slot-bg-text').className = 'text-xs sm:text-sm text-slate-800 font-medium mt-1 leading-relaxed';
+        document.getElementById('slot-bg-text').textContent = step.correct;
+      } else if (builderStepIdx === 1) {
+        document.getElementById('slot-issue').className = 'rounded-xl p-3.5 border-2 border-indigo-400 bg-indigo-50 transition-all animate-pop';
+        document.getElementById('slot-issue-text').className = 'text-xs sm:text-sm text-slate-800 font-medium mt-1 leading-relaxed';
+        document.getElementById('slot-issue-text').textContent = step.correct;
+      } else {
+        document.getElementById('slot-ruling').className = 'rounded-xl p-3.5 border-2 border-emerald-500 bg-emerald-50 transition-all animate-pop';
+        document.getElementById('slot-ruling-text').className = 'text-xs sm:text-sm text-slate-900 font-semibold mt-1 leading-relaxed';
+        document.getElementById('slot-ruling-text').textContent = step.correct;
+      }
+
+      builderStepIdx++;
+      if (builderStepIdx >= 3) {
+        document.getElementById('builder-choices-area').classList.add('hidden');
+        document.getElementById('builder-complete-area').classList.remove('hidden');
+        document.getElementById('builder-step-badge').textContent = 'Completed ✅';
+        launchConfetti();
+      } else {
+        renderBuilderStep();
+      }
+    }
+
+    function nextBuilderQuestion() {
+      const nextIdx = (activeBuilderIdx + 1) % BUILDER_QUESTIONS.length;
+      selectBuilderQuestion(nextIdx);
+    }
+
+    // =========================================================================
+    // 5. MODE 3: QUESTION FLASHCARDS (ALL 7 PARTS OF MAY 2026 PAPER)
+    // =========================================================================
+    const PAPER_FLASHCARDS = [
+      {
+        id: 'card-q1',
+        tag: 'Question 1 • 100 Marks',
+        title: 'Contract of Service vs. Contract for Service',
+        prompt: 'Explain the tests and case law used by the courts to decide whether a worker is an employee or independent contractor.',
+        badge: 'Manning v 6Cats + 4 Tests',
+        bg: 'Courts distinguish between a "contract of service" (employee) and a "contract for service" (independent contractor) by looking at how the relationship works in practice.',
+        issue: 'Under Irish case law (including Manning v 6Cats under the Protection of Employees (Temporary Agency Work) Act 2012, Henry Denny & Sons, and Karshan), courts look beyond written labels using 4 main tests: (1) Control, (2) Mutuality of Obligation, (3) Integration, and (4) Enterprise / Economic Reality.',
+        ruling: 'Real daily control decides status over contract wording. If found to be an employee, the worker gets full protection under the Unfair Dismissals Acts 1977–2015, working time, equality, and redundancy laws.'
+      },
+      {
+        id: 'card-q2a',
+        tag: 'Question 2(a) • 100 Marks (Choice A)',
+        title: 'Employment (Miscellaneous Provisions) Act 2018',
+        prompt: 'Set out and explain how the 2018 Act tackles precarious work hours and uncertain working conditions.',
+        badge: '2018 Act • Day 5 & Banded Hours',
+        bg: 'Many casual and shift workers faced unpredictable rosters, zero-hours contracts, and unclear pay terms.',
+        issue: 'The Employment (Miscellaneous Provisions) Act 2018 introduces 5 key protections: (1) written Day 5 core terms statement, (2) ban on zero-hours contracts (except genuine casual/emergency work), (3) right to request Banded Hours based on 12 months’ actual hours, (4) minimum payment when called in, and (5) anti-penalisation.',
+        ruling: 'Employers who fail to provide the Day 5 statement commit an offence, and workers can bring WRC claims for banded hours or penalisation.'
+      },
+      {
+        id: 'card-q2b',
+        tag: 'Question 2(b) • 100 Marks (Choice B)',
+        title: 'Parental Leave Acts 1998–2023 (as amended)',
+        prompt: 'Set out and explain the provisions of the Parental Leave Acts 1998–2023 and case law on its implementation.',
+        badge: '1998–2023 Acts • 26 Weeks & Force Majeure',
+        bg: 'Working parents need statutory time off to care for young children or deal with sudden family emergencies without risking their job.',
+        issue: 'Under the Parental Leave Acts 1998–2023 (as amended), eligible parents get 26 weeks of unpaid parental leave per child up to age 12 (16 if the child has a disability), plus Force Majeure urgent family leave (up to 3 days in 12 months / 5 days in 36 months) and protection from penalisation.',
+        ruling: 'Employees retain their employment rights during leave and are protected against dismissal or unfair treatment for requesting or taking parental/force majeure leave.'
+      },
+      {
+        id: 'card-q3a',
+        tag: 'Question 3(a) • 50 Marks (Mandatory Part A)',
+        title: 'Johnny — Caretaker Locked Student Inside',
+        prompt: '20 years’ service; closed at 6pm instead of 11pm before Easter thinking it was custom; accidentally locked student inside; fired for gross misconduct.',
+        badge: 'Unfair Dismissals Acts 1977–2015',
+        bg: 'Johnny worked for 20 years at Mayor Street College with a clean record, closed early before Easter believing it was normal custom after cars left, accidentally locked a student inside, and was fired for gross misconduct.',
+        issue: 'Under the Unfair Dismissals Acts 1977–2015, firing must follow fair procedures and be reasonable and proportionate—taking into account 20 years of loyal service and lack of intent.',
+        ruling: 'Strong claim for unfair dismissal. Like Romano v Avoca (17 years’ service—firing too harsh) and Loughran v Almac (fair steps required), unlike Brennan v Paddy Power, summary dismissal was disproportionate. Remedies: reinstatement, re-engagement, or compensation up to 104 weeks’ pay.'
+      },
+      {
+        id: 'card-q3b',
+        tag: 'Question 3(b) • 50 Marks (Mandatory Part B)',
+        title: 'Mary — Branch Closed & Redundancy',
+        prompt: 'Mary’s branch closed and she was made redundant, though she worked in other areas of XYZ Limited and XYZ later hired new staff for roles she could fill.',
+        badge: 'Unfair Dismissals Acts 1977–2015',
+        bg: 'Mary was made redundant when her branch of XYZ Limited ceased trading, even though she also worked in other areas of the company and XYZ later recruited new staff for roles she could have filled.',
+        issue: 'Under the Unfair Dismissals Acts 1977–2015 (and Redundancy Payments Acts), an employer must prove genuine redundancy, use fair selection, and check suitable alternative roles across the entire company.',
+        ruling: 'Mary has a strong unfair dismissal claim at the WRC because recruiting other staff for roles she could fill shows XYZ failed to consider her fairly across the wider business. Remedies: reinstatement, re-engagement, or compensation.'
+      },
+      {
+        id: 'card-q4',
+        tag: 'Question 4 • 100 Marks',
+        title: 'Equal Pay Claim — Four Conditions',
+        prompt: 'Set out and explain the four conditions required to pursue an Equal Pay Claim, using statute and case law.',
+        badge: 'Employment Equality Acts 1998–2021',
+        bg: 'An Equal Pay Claim challenges unequal pay between workers of the opposite sex performing equal or comparable work.',
+        issue: 'Under the Employment Equality Acts 1998–2021 (Sections 19 & 29), 4 conditions apply: (1) opposite-sex comparator, (2) same or associated employer, (3) "like work" (same work, similar work, or work of equal value), and (4) pay difference not based on objective grounds other than sex.',
+        ruling: 'As shown in Brides v Minister for Agriculture and Enderby, different job titles can still be "work of equal value." Unless the employer proves a genuine non-gender defence, the claimant wins equal pay and back-pay at the WRC.'
+      },
+      {
+        id: 'card-q5',
+        tag: 'Question 5 • 100 Marks',
+        title: 'Health, Safety and Welfare at Work Acts 2005–2014',
+        prompt: 'Explain the provisions of the 2005–2014 Acts and how they brought Health, Safety and Welfare to the top of the employer agenda.',
+        badge: '2005–2014 Acts • Safety Statement & HSA',
+        bg: 'Irish law requires proactive prevention of workplace accidents, injuries, and work-related stress or illness.',
+        issue: 'Under the Health, Safety and Welfare at Work Acts 2005–2014, employers must ensure safety "so far as is reasonably practicable" (Section 8), carry out Risk Assessments (Section 19), maintain a written Safety Statement (Section 20), train/equip staff, and protect whistleblowers from penalisation.',
+        ruling: 'HSA inspections, Improvement/Prohibition Notices, fines up to €3 million, and personal liability for directors/managers (Section 80) pushed health and safety right to the top of the boardroom agenda.'
+      }
+    ];
+
+    let currentDeckFilter = 'all';
+    let currentCardIdx = 0;
+    let isCardFlipped = false;
+    const masteredIds = new Set();
+    const retryIds = new Set();
+
+    function getFilteredCards() {
+      if (currentDeckFilter === 'retry') {
+        const list = PAPER_FLASHCARDS.filter(c => retryIds.has(c.id));
+        return list.length > 0 ? list : PAPER_FLASHCARDS;
+      }
+      return PAPER_FLASHCARDS;
+    }
+
+    function setCardDeck(filter) {
+      if (filter === 'retry' && retryIds.size === 0) return;
+      currentDeckFilter = filter;
+      currentCardIdx = 0;
+      isCardFlipped = false;
+
+      const allBtn = document.getElementById('deck-all-btn');
+      const retryBtn = document.getElementById('deck-retry-btn');
+      if (filter === 'all') {
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+        retryBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200';
+      } else {
+        allBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        retryBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-600 text-white';
+      }
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const deck = getFilteredCards();
+      if (currentCardIdx >= deck.length) currentCardIdx = 0;
+      if (currentCardIdx < 0) currentCardIdx = deck.length - 1;
+
+      const card = deck[currentCardIdx];
+      const inner = document.getElementById('flip-card-inner');
+      inner.classList.remove('is-flipped');
+      isCardFlipped = false;
+
+      document.getElementById('card-front-tag').textContent = `${card.tag} (${currentCardIdx + 1}/${deck.length})`;
+      document.getElementById('card-front-title').textContent = card.title;
+      document.getElementById('card-front-prompt').textContent = card.prompt;
+
+      document.getElementById('card-back-title').textContent = card.title;
+      document.getElementById('card-back-act').textContent = card.badge;
+      document.getElementById('card-back-bg').textContent = card.bg;
+      document.getElementById('card-back-issue').textContent = card.issue;
+      document.getElementById('card-back-ruling').textContent = card.ruling;
+
+      const pct = Math.round(((currentCardIdx + 1) / deck.length) * 100);
+      document.getElementById('cards-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('mastered-count').textContent = masteredIds.size;
+      document.getElementById('total-cards-count').textContent = PAPER_FLASHCARDS.length;
+      document.getElementById('retry-count').textContent = retryIds.size;
+    }
+
+    function flipCurrentCard() {
+      isCardFlipped = !isCardFlipped;
+      const inner = document.getElementById('flip-card-inner');
+      if (isCardFlipped) {
+        inner.classList.add('is-flipped');
+      } else {
+        inner.classList.remove('is-flipped');
+      }
+    }
+
+    function nextCard() {
+      const deck = getFilteredCards();
+      currentCardIdx = (currentCardIdx + 1) % deck.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      const deck = getFilteredCards();
+      currentCardIdx = (currentCardIdx - 1 + deck.length) % deck.length;
+      renderFlashcard();
+    }
+
+    function markCardStatus(status) {
+      const deck = getFilteredCards();
+      const card = deck[currentCardIdx];
+
+      if (status === 'gotit') {
+        masteredIds.add(card.id);
+        retryIds.delete(card.id);
+        updateScoreboard(5, true);
+        if (masteredIds.size === PAPER_FLASHCARDS.length) {
+          launchConfetti();
+        }
+      } else {
+        retryIds.add(card.id);
+        masteredIds.delete(card.id);
+      }
+
+      const updatedDeck = getFilteredCards();
+      if (currentDeckFilter === 'retry' && retryIds.size === 0) {
+        setCardDeck('all');
+        return;
+      }
+      currentCardIdx = (currentCardIdx + 1) % updatedDeck.length;
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // 6. CELEBRATION CONFETTI ANIMATION
+    // =========================================================================
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#ec4899', '#06b6d4'];
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 3 + Math.random() * 4,
+        speedX: -2 + Math.random() * 4,
+        rotation: Math.random() * 360
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rotation += 5;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(animate);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animate();
+    }
+
+    // Initialize All Modes on Window Load
+    window.onload = function () {
+      renderQuizQuestion();
+      initBuilderTabs();
+      renderFlashcard();
+    };
+  </script>
+</body>
+</html>
